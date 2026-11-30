@@ -42,3 +42,28 @@ Calibrated 30-day clinical decompensation risk prediction for acute heart failur
 * **Classifiers:** Regularized Logistic Regression baseline vs. Random Forest vs. XGBoost / LightGBM.
 * **Calibration:** Platt Scaling (Sigmoid) or Isotonic Regression evaluated using Brier score and reliability diagrams.
 * **Explainability:** TreeSHAP feature attributions rendered as horizontal waterfall charts directly in the Clinician Workspace.
+
+---
+
+## 3. Phase 1 feasibility gates — 2026-11-30
+
+### Tabular risk prediction is provisional until target feasibility is proven
+The proposed 30-day acute heart-failure decompensation target is a hypothesis for investigation, not an approved model specification. Before training, document:
+1. The precise event definition and source field(s) used to label it.
+2. The eligible cohort and exclusions.
+3. The index date and prediction horizon.
+4. How follow-up, incomplete observation and censoring are handled.
+5. Which features are available strictly before the index date.
+6. The number and prevalence of positive outcomes.
+7. Patient-level separation between training, validation and final holdout sets.
+
+Do not use a diagnosis present at the index date as a proxy for a future decompensation event unless that is the explicitly defined outcome and the task is reframed accordingly. Do not assume Synthea contains NT-proBNP, PaO2/PaCO2 or other proposed biomarkers until schema profiling confirms them. Choose a different defensible task or dataset if the required labels/features are unavailable.
+
+### Evaluation gate
+Compare a simple baseline (for example, regularized logistic regression) with one or more tree-based models. Report discrimination and calibration; consider AUROC, PR-AUC, sensitivity, specificity, precision, Brier score and calibration plots as appropriate to class prevalence and use case. Prevent patient-level leakage. Synthetic-only results must be described as internal prototype evaluation, not clinical validation.
+
+### Imaging scope gate
+The 14-label NIH ChestX-ray14 objective remains the long-term target described above. For the first integrated prototype, validate ingestion, patient-level splitting, label parsing and a smaller 1–3 label baseline before committing to the full multi-label experiment. Expand only if label quality, compute resources, evaluation and schedule permit. Dataset acquisition and licensing must be confirmed before marking this workstream started.
+
+### Clinical summary is a separate AI task
+Do not use the risk classifier to write the patient summary. Retrieve structured clinical facts through authorized queries and let an LLM draft a structured summary with source identifiers, dates, units and uncertainty. Evaluate factuality, clinically important omissions, hallucinations, relevance and source traceability with human review.
